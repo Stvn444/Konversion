@@ -1,4 +1,4 @@
-# Konversion
+# Konversion v2.0
 
 ```
  ██╗  ██╗ ██████╗ ███╗   ██╗██╗   ██╗███████╗██████╗ ███████╗██╗ ██████╗ ███╗   ██╗
@@ -6,23 +6,26 @@
  █████╔╝ ██║   ██║██╔██╗ ██║██║   ██║█████╗  ██████╔╝███████╗██║██║   ██║██╔██╗ ██║
  ██╔═██╗ ██║   ██║██║╚██╗██║╚██╗ ██╔╝██╔══╝  ██╔══██╗╚════██║██║██║   ██║██║╚██╗██║
  ██║  ██╗╚██████╔╝██║ ╚████║ ╚████╔╝ ███████╗██║  ██║███████║██║╚██████╔╝██║ ╚████║
- ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝  ╚═══╝  ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═╝
+ ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝  ╚═══╝  ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝
 ```
 
-**YouTube to MP3 converter for the terminal.** Paste a link, get an MP3. That's it.
+**Producer-grade audio ripper & converter for the terminal.** Paste any link—or just type a song name—and get DAW-ready **WAV, FLAC, MP3, M4A, or OPUS** in seconds.
 
-Built for producers and artists who just want to rip audio from YouTube without dealing with sketchy websites or bloated apps.
+Built for music producers, beatmakers, and artists who want clean audio without sketchy ad-filled websites or bloated apps.
 
 ---
 
-## What It Does
+## What’s New in v2.0
 
-- Paste any YouTube URL and it downloads + converts to high quality MP3 (320kbps)
-- Shows you the track title, channel, and duration before downloading
-- Progress bar so you can see the download happening
-- Automatically embeds metadata (title, artist, thumbnail) into the MP3
-- MP3s are saved to your Downloads folder
-- Shows you the exact file path and size when it's done
+- **5 Audio Formats for Producers & Listeners:** `mp3` (320k default), `wav` (uncompressed DAW-ready), `flac` (lossless), `m4a` (Apple Music / iPhone), and `opus`
+- **Sample Clip Trimming (`--trim 0:30-1:15` or `/trim 0:30 1:15`):** Rip only the exact 16-bar sample you need instead of downloading a full 10-minute video
+- **Built-In YouTube Search:** Just type any track or sample name directly at the prompt (e.g. `nujabes feather instrumental`) and pick from the top 5 results—zero browser tabs
+- **Expanded URL Support:** YouTube (`watch`, `youtu.be`, `shorts`, `music.youtube.com`, `m.youtube.com`, `live`, `playlists`), **SoundCloud**, **Bandcamp**, **Mixcloud**, and **Vimeo**
+- **Playlists & Parallel Batch Downloads (`-batch urls.txt -j 3`):** Smart playlist detection (single track vs. full playlist) with concurrent worker pool
+- **EBU R128 Loudness Normalization (`-norm` / `/norm`):** Optional `-14 LUFS` leveling via `ffmpeg`
+- **Post-Rip Audio Verification (`ffprobe`):** Displays exact saved path, file size, sample rate (`48.0 kHz`), channels, and bitrate
+- **Persistent Config & History:** Settings auto-save to `~/.konversion.json`, and `/history` + `/open` let you review recent rips and reveal files straight in Finder
+- **Resilient YouTube Client Fallbacks + Cookie Support:** Automatic player-client retry on HTTP 403 plus optional `/cookies chrome` (or `safari`/`firefox`/`brave`) for age-gated tracks
 
 ---
 
@@ -34,145 +37,67 @@ Open **Terminal** and paste this single command:
 curl -fsSL https://raw.githubusercontent.com/Stvn444/Konversion/main/install.sh | bash
 ```
 
-This automatically downloads and installs Konversion for your system.
-
-**You still need yt-dlp and ffmpeg.** The installer will tell you if they're missing. Install them:
-
-**macOS:**
+Dependencies (`yt-dlp` and `ffmpeg`) are checked automatically, or install manually:
 
 ```bash
-brew install yt-dlp ffmpeg
+brew install yt-dlp ffmpeg        # macOS
+sudo apt install ffmpeg && pipx install yt-dlp   # Ubuntu/Debian
 ```
-
-> Don't have Homebrew? Install it first: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
-
-**Linux (Ubuntu/Debian):**
-
-```bash
-sudo apt install ffmpeg
-```
-
-```bash
-pip install yt-dlp
-```
-
-Then just type `konversion` to run it.
 
 ---
 
-## Install (Windows)
+## Two Ways to Use Konversion
 
-1. Download `konversion-windows-amd64.exe` from the [Releases page](https://github.com/Stvn444/Konversion/releases)
-2. Rename it to `konversion.exe` and put it somewhere in your PATH
-3. Install [ffmpeg](https://www.gyan.dev/ffmpeg/builds/) — download "ffmpeg-release-essentials.zip", extract it, and add the `bin` folder to your PATH
-4. Install [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases) — download `yt-dlp.exe` and put it in a folder that's in your PATH
-
-Then open Command Prompt or PowerShell and type:
+### 1. Interactive Studio Mode (just run `konversion`)
 
 ```bash
 konversion
 ```
 
----
+```
+  [ WAV Lossless │ ~/Downloads │ Clip 0:42 → 1:05 │ Norm -14 LUFS ]
+  ❯ https://youtu.be/dQw4w9WgXcQ
+```
 
-## How to Use
+**Interactive Slash Commands:**
+- `/format wav` — switch between `mp3`, `wav`, `flac`, `m4a`, `opus` (persisted)
+- `/quality 320` — set lossy bitrate (`128`–`320`)
+- `/dir ~/Music/Samples` — change output folder (persisted)
+- `/trim 0:30 1:15` — clip a sample window (`/trim off` to clear)
+- `/norm` — toggle `-14 LUFS` loudness normalization
+- `/cookies chrome` — use browser cookies (`chrome`, `safari`, `firefox`, `brave`, `off`)
+- `/workers 3` — parallel workers (`1`–`4`) for playlists & batches
+- `/open` — reveal last saved file in Finder / Explorer
+- `/history` — show last 10 conversions
+- `/update` — update `yt-dlp` cleanly
+- `/help` — show all commands
 
-Just type `konversion` in Terminal (all lowercase):
+Or just **type a song name** (no URL needed) to search YouTube and pick `[1-5]` right in the terminal!
+
+### 2. One-Shot CLI Mode (great for scripts & fast rips)
 
 ```bash
-konversion
-```
+# Quick 320kbps MP3
+konversion "https://youtu.be/dQw4w9WgXcQ"
 
-You'll see the Konversion banner and a prompt. Paste your YouTube URL and press Enter:
+# Rip a 30-second DAW-ready WAV sample normalized to -14 LUFS and open in Finder
+konversion -f wav -trim 0:45-1:15 -norm -open -o ~/Music/Samples "https://youtu.be/dQw4w9WgXcQ"
 
-```
-Enter YouTube URL (or 'quit' to exit): https://www.youtube.com/watch?v=dQw4w9WgXcQ
+# Search YouTube from CLI
+konversion -f wav -search "bill evans peace piece"
 
-  Title:    Rick Astley - Never Gonna Give You Up
-  Channel:  Rick Astley
-  Duration: 3:33
+# Download an entire playlist with 3 parallel workers
+konversion -f flac -playlist -j 3 "https://www.youtube.com/playlist?list=..."
 
-  Downloading and converting to MP3 (320 kbps)...
-  ██████████████████████████████ 100.0%
-Saved: /Users/you/Downloads/Rick Astley - Never Gonna Give You Up.mp3 (8.2 MB)
-
-Enter YouTube URL (or 'quit' to exit):
-```
-
-It loops — keep pasting URLs back to back. Type `quit` when you're done.
-
-### Where Do My MP3s Go?
-
-Your **Downloads** folder. After every download it prints the full path so you know exactly where to find it.
-
----
-
-## Troubleshooting
-
-### "command not found: konversion"
-
-Re-run the install script:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Stvn444/Konversion/main/install.sh | bash
-```
-
-Make sure you're typing it **all lowercase**: `konversion` (not `Konversion`).
-
-### "yt-dlp is not installed"
-
-```bash
-brew install yt-dlp         # macOS
-pip install yt-dlp           # any system with Python
-sudo apt install yt-dlp      # Ubuntu/Debian
-```
-
-### "ffmpeg is not installed"
-
-```bash
-brew install ffmpeg          # macOS
-sudo apt install ffmpeg      # Ubuntu/Debian
-```
-
-### "Invalid YouTube URL format"
-
-Make sure you're pasting the full URL. These formats work:
-
-- `https://www.youtube.com/watch?v=VIDEO_ID`
-- `https://youtu.be/VIDEO_ID`
-- `https://www.youtube.com/embed/VIDEO_ID`
-
-### How do I update Konversion?
-
-Just run the install script again:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Stvn444/Konversion/main/install.sh | bash
+# Batch convert a list of URLs from a text file
+konversion -batch urls.txt -f mp3 -j 3
 ```
 
 ---
-
-## How It Works
-
-Konversion is a Go wrapper around two industry-standard open source tools:
-
-- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** — downloads video/audio from YouTube
-- **[ffmpeg](https://ffmpeg.org/)** — converts audio to MP3 format
-
-Konversion handles the terminal UI, progress bar, metadata display, and makes the whole process as simple as paste-and-go. No Python scripts, no browser extensions, no sketchy websites with popups.
 
 ## Disclaimer
 
-Konversion is provided for **personal and educational use only**. This tool is intended for downloading content that you have the right to download, such as:
-
-- Videos you own or have created
-- Content licensed under Creative Commons or similar open licenses
-- Content where the creator has explicitly allowed downloading
-- Fair use purposes (commentary, education, research)
-
-**You are solely responsible for how you use this tool.** Downloading copyrighted material without permission may violate YouTube's Terms of Service and copyright laws in your country. The author(s) of Konversion are not responsible for any misuse of this software or any violations of third-party rights, terms of service, or applicable laws.
-
-By using Konversion, you agree that you will comply with all applicable laws and respect the rights of content creators.
+Konversion is provided for **personal and educational use only** for downloading content you own, have permission to download, or are permitted to use under applicable law. You are solely responsible for complying with copyright laws and platform Terms of Service.
 
 ## License
 
